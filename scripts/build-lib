@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Builds the addon for each supported platform into
+# lib/<platform>-<arch>/facetdb.node: libfacetdb.a from a facetdb checkout
+# (default: ../facetdb), linked statically with src/facetdb.c. Also copies
+# facetdb's header into include/. Needs zig, llvm-objcopy and node (for its
+# headers).
+#
+#   scripts/build-lib [path/to/facetdb] [-Doptimize=...]
+#
+# PLATFORMS="linux-x64" builds only those.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SRC=${1:-$ROOT/../facetdb}
+SRC=$(cd "$SRC" && pwd)
+shift || true
+OPTIMIZE=${*:--Doptimize=fast}
+
+# N-API's headers are the same on every platform.
+NODE_INCLUDE=${NODE_INCLUDE:-$(node -p "require('path').resolve(process.execPath, '../../include/node')")}
+if [ ! -f "$NODE_INCLUDE/node_api.h" ]; then
+	echo "node_api.h not found in $NODE_INCLUDE (set NODE_INCLUDE)" >&2
+	exit 1
+fi
+
+# node's <process.platform>-<process.arch>, zig target
+ALL=(
+	"linux-x64 x86_64-linux-gnu"
+	"linux-arm64 aarch64-linux-gnu"
+	"darwin-x64 x86_64-macos"
+	"darwin-arm64 aarch64-macos"
+)
+
+for p in "${ALL[@]}"; do
+	read -r dir target <<<"$p"
+	if [ -n "${PLATFORMS:-}" ] && [[ " $PLATFORMS " != *" $dir "* ]]; then
+		continue
+	fi
+	echo "building $dir ($target)"
+	prefix=$(mktemp -d)
+	trap 'rm -rf "$prefix"' EXIT
+	(cd "$SRC" && zig build lib $OPTIMIZE -Dtarget="$target" --prefix "$prefix")
+	mkdir -p "$ROOT/lib/$dir" "$ROOT/include"
+	cp "$prefix/include/facetdb.h" "$ROOT/include/"
+
+	# The addon's N-API symbols come from the node binary that loads it. ELF
+	# shared objects can have undefined symbols, Mach-O ones have to say so.
+	flags=()
+	if [[ $target == *macos ]]; then
+		flags+=(-Wl,-undefined,dynamic_lookup)
+	fi
+	# Only facetdb_* is global in the archive, so its SQLite can't clash with
+	# node's own.
+	zig cc -target "$target" -shared -O2 -fPIC -fvisibility=hidden -Wall -Wextra \
+		-I "$ROOT/include" -I "$NODE_INCLUDE" "${flags[@]}" \
+		-o "$ROOT/lib/$dir/facetdb.node" "$ROOT/src/facetdb.c" "$prefix/lib/libfacetdb.a"
+	rm -rf "$prefix"
+	trap - EXIT
+done
