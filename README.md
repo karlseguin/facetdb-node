@@ -1,6 +1,6 @@
 # facetdb-node
 
-Node binding for [facetdb](https://www.facetdb.net), a faceted search index. Documentation at https://www.facetdb.net/library/node/ 
+Node binding for [facetdb](https://www.facetdb.net), a faceted search index. Documentation at https://www.facetdb.net/library/node/.
 
 ```js
 const facetdb = require('@karlseguin/facetdb');
@@ -99,12 +99,13 @@ deleted since.
 ## Building
 
 The addon links `libfacetdb.a` statically, so there's nothing else to install.
-Build it from a facetdb checkout first (needs zig, `llvm-objcopy` and node's
-headers, which come with node):
+It's built from the facetdb release named in `FACETDB_VERSION` (needs zig,
+curl and node's headers, which come with node):
 
 ```sh
-scripts/build-lib            # from ../facetdb, ReleaseFast
-scripts/build-lib ~/src/facetdb -Doptimize=Debug
+scripts/build-lib                    # download FACETDB_VERSION's release
+scripts/build-lib --local            # build ../facetdb, ReleaseFast (also needs llvm-objcopy)
+scripts/build-lib --local ~/src/facetdb -Doptimize=Debug
 PLATFORMS=linux-x64 scripts/build-lib
 ```
 

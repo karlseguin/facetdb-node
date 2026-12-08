@@ -422,7 +422,6 @@ static napi_value fdb_open(napi_env env, napi_callback_info info) {
 	facetdb_config config = {0};
 	facetdb_string path;
 	uint32_t sep, id_mode, sync, payload_mode;
-	// get_string null-terminates what it copies
 	if (!get_string(&c, argv[0], &path) ||
 		!get_u32(env, argv[1], &sep) ||
 		!get_strings(&c, argv[2], 0, &config.sort_fields, &config.sort_fields_len) ||
@@ -435,7 +434,7 @@ static napi_value fdb_open(napi_env env, napi_callback_info info) {
 		!get_u32(env, argv[9], &payload_mode)) {
 		goto done;
 	}
-	config.db_path = path.len == 0 ? "" : path.ptr;
+	config.db_path = path;
 	config.hierarchy_sep = (char)sep;
 	config.id_mode = (uint8_t)id_mode;
 	config.sync = (uint8_t)sync;

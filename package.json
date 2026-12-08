@@ -1,6 +1,6 @@
 {
   "name": "@karlseguin/facetdb",
-  "version": "0.1.1",
+  "version": "1.0.2",
   "description": "Node binding for facetdb, an embedded index for faceted search",
   "license": "MIT",
   "repository": "github:karlseguin/facetdb-node",
@@ -15,7 +15,8 @@
     "lib/",
     "src/",
     "include/",
-    "scripts/"
+    "scripts/",
+    "FACETDB_VERSION"
   ],
   "os": [
     "linux",
