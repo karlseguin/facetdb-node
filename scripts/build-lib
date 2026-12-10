@@ -20,6 +20,8 @@ if [ "${1:-}" = "--local" ]; then
 	SRC=$(cd "${1:-$ROOT/../facetdb}" && pwd)
 	shift || true
 	OPTIMIZE=${*:--Doptimize=fast}
+	# keeps libfacetdb's debug info, so profiles show source lines
+	OPTIMIZE="$OPTIMIZE -Dstrip-debug=false"
 	VERSION=local
 else
 	VERSION=$(<"$ROOT/FACETDB_VERSION")
