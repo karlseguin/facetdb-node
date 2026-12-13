@@ -850,7 +850,7 @@ static bool get_requests(Call *c, napi_value v, const facetdb_facet_request **ou
 			return false;
 		}
 		r->order = by_count ? FACETDB_ORDER_COUNT : FACETDB_ORDER_NAME;
-		r->disjunctive = conjunctive ? 0 : 1;
+		r->conjunctive = conjunctive ? 1 : 0;
 	}
 	*out = requests;
 	*out_len = len;
