@@ -26,6 +26,8 @@ native.init(FacetdbError);
 const MAX_KEY_LEN = 512;
 // The longest payload, in bytes.
 const MAX_PAYLOAD_LEN = 16 * 1024 * 1024;
+// The payload cache's size when the config doesn't give one: 64MB.
+const DEFAULT_PAYLOAD_CACHE_SIZE = 64 * 1024 * 1024;
 
 const ID_MODES = { raw: 0, mapped: 1 };
 const SYNCS = { normal: 0, full: 1 };
@@ -61,6 +63,7 @@ function open(config) {
 		choice(ID_MODES, config.idMode, 'idMode'),
 		choice(SYNCS, config.sync, 'sync'),
 		choice(PAYLOAD_MODES, config.payloadMode, 'payloadMode'),
+		cacheSize(config.payloadCacheSize),
 	);
 	return new Database(handle);
 }
@@ -220,6 +223,18 @@ function choice(choices, value, name) {
 	return choices[value];
 }
 
+// What the addon passes as facetdb_config.payload_cache_size: 0 is the
+// default there, and a negative size is no cache.
+function cacheSize(size) {
+	if (size === undefined || size === null) {
+		return 0;
+	}
+	if (!Number.isSafeInteger(size) || size < 0) {
+		throw new TypeError('facetdb: payloadCacheSize must be an integer from 0 to Number.MAX_SAFE_INTEGER');
+	}
+	return size === 0 ? -1 : size;
+}
+
 // One byte: '/' or its code.
 function separator(sep) {
 	if (sep === undefined || sep === null || sep === '') {
@@ -333,4 +348,4 @@ function bytes(payload) {
 	throw new TypeError('facetdb: a payload must be a string, a Buffer or a Uint8Array');
 }
 
-module.exports = { open, Database, Changes, FacetdbError, MAX_KEY_LEN, MAX_PAYLOAD_LEN };
+module.exports = { open, Database, Changes, FacetdbError, MAX_KEY_LEN, MAX_PAYLOAD_LEN, DEFAULT_PAYLOAD_CACHE_SIZE };

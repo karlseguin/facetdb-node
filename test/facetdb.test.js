@@ -339,6 +339,25 @@ test('text', (t) => {
 	assert.equal(r.partial, true);
 });
 
+// Whatever the cache size, an update's payloads replace the ones returned
+// before it.
+test('payload cache size', (t) => {
+	for (const size of [undefined, 0, 1 << 20]) {
+		const db = open(t, { payloadCacheSize: size });
+		for (const want of ['one', 'two']) {
+			db.insert(1, { color: 'red' }, want);
+			db.updateSync();
+			// twice: the second can come from the cache
+			for (let i = 0; i < 2; i++) {
+				const r = db.query({ limit: 10, payloads: true });
+				assert.deepEqual(r.payloads.map((p) => p.toString()), [want]);
+			}
+		}
+	}
+	assert.throws(() => open(t, { payloadCacheSize: -1 }), TypeError);
+	assert.throws(() => open(t, { payloadCacheSize: 1.5 }), TypeError);
+});
+
 test('payloads', (t) => {
 	const db = open(t, { payloadMode: 'jsonChecked' });
 

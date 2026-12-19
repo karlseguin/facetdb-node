@@ -7,6 +7,8 @@
 export const MAX_KEY_LEN: number;
 // The longest payload, in bytes.
 export const MAX_PAYLOAD_LEN: number;
+// The payload cache's size when the config doesn't give one: 64MB.
+export const DEFAULT_PAYLOAD_CACHE_SIZE: number;
 
 export interface Config {
 	// The SQLite database file, created if missing.
@@ -60,6 +62,11 @@ export interface Config {
 	// (it isn't checked). 'jsonChecked' is JSON, checked when a change is
 	// queued ('InvalidJson').
 	payloadMode?: 'bytes' | 'json' | 'jsonChecked';
+	// The most memory, in bytes, that recently returned payloads are kept in,
+	// so that queries don't read them from SQLite again. 0 for no cache, and
+	// DEFAULT_PAYLOAD_CACHE_SIZE when it isn't given. An update only drops the
+	// payloads it changes.
+	payloadCacheSize?: number;
 }
 
 // A facet's value. A number is written as String() does, for sort fields.

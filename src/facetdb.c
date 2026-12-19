@@ -412,9 +412,9 @@ static napi_value fdb_init(napi_env env, napi_callback_info info) {
 }
 
 // open(path, hierarchySep, sortFields, isolated, textFields, textCategories,
-// textAttributes, idMode, sync, payloadMode)
+// textAttributes, idMode, sync, payloadMode, payloadCacheSize)
 static napi_value fdb_open(napi_env env, napi_callback_info info) {
-	ARGS(10);
+	ARGS(11);
 	Call c;
 	call_init(&c, env);
 
@@ -431,7 +431,8 @@ static napi_value fdb_open(napi_env env, napi_callback_info info) {
 		!get_strings(&c, argv[6], 0, &config.text_attributes, &config.text_attributes_len) ||
 		!get_u32(env, argv[7], &id_mode) ||
 		!get_u32(env, argv[8], &sync) ||
-		!get_u32(env, argv[9], &payload_mode)) {
+		!get_u32(env, argv[9], &payload_mode) ||
+		!ok(env, napi_get_value_int64(env, argv[10], &config.payload_cache_size))) {
 		goto done;
 	}
 	config.db_path = path;
